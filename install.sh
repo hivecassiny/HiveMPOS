@@ -9,7 +9,7 @@
 SCRIPT_VERSION="1.0.25"
 
 # 软件信息
-SET_APP_VERSION="v0.7.9"
+SET_APP_VERSION="v0.8.0"
 SOFTWARE_NAME="hivempos"
 ARCHIVE_NAME="$SOFTWARE_NAME.tar.gz"
 EXTRACTED_NAME="hivempos_linux_amd64"
@@ -664,9 +664,28 @@ EOF
     print_message enable_service
     systemctl enable "$SERVICE_NAME"
     
-    # 启动服务
-    systemctl start "$SERVICE_NAME"
-    
+    # 仅首次启动使用安装时选中的语言，常规服务定义不保留启动参数。
+    local startup_lang="en"
+    [[ "$CURRENT_LANG" == "1" ]] && startup_lang="zh"
+    local startup_override="/etc/systemd/system/${SERVICE_NAME}.service.d"
+    mkdir -p "$startup_override"
+    cat > "$startup_override/first-start-language.conf" << EOF
+[Service]
+ExecStart=
+ExecStart=$INSTALL_DIR/$SOFTWARE_NAME -lang $startup_lang
+EOF
+    systemctl daemon-reload
+    if ! systemctl start "$SERVICE_NAME"; then
+        rm -f "$startup_override/first-start-language.conf"
+        rmdir "$startup_override" 2>/dev/null || true
+        systemctl daemon-reload
+        print_error "$(print_message operation_failed)"
+        return 1
+    fi
+    rm -f "$startup_override/first-start-language.conf"
+    rmdir "$startup_override" 2>/dev/null || true
+    systemctl daemon-reload
+
     # 清理临时文件
     rm -f "/tmp/$ARCHIVE_NAME"
     rm -rf "/tmp/$EXTRACTED_NAME"
