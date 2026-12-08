@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="img/logo.svg" alt="HiveMPOS logo" width="100">
+  <img src="img/logo.svg" alt="HiveMPOS logo" width="1000">
 </p>
 
 <h1 align="center">HiveMPOS</h1>
