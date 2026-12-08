@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="img/logo.svg" alt="HiveMPOS logo" width="1000">
+  <img src="img/logo.svg" alt="HiveMPOS logo" width="800">
 </p>
-
-<h1 align="center">HiveMPOS</h1>
 
 <p align="center">面向挖矿代理的服务器集群管理平台</p>
 
